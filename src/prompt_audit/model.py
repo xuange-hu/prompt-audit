@@ -26,12 +26,24 @@ class Template:
 
     @property
     def has_delimiter(self) -> bool:
+        """True when user input is enclosed in an explicit XML-like container.
+
+        Covers the tags suggested by the PA001 fix hint (``<user_input>``),
+        classic context wrappers (``<doc>``/``<context>``/``<data>``) and any
+        other tag that wraps a ``{{placeholder}}``.
+        """
         t = self.text
-        return bool(re.search(r"<(?:doc|context|data)[^>]*>.*?</(?:doc|context|data)>", t, re.S | re.I))
+        if re.search(r"<(?:doc|context|data)[^>]*>.*?</(?:doc|context|data)>", t, re.S | re.I):
+            return True
+        return bool(re.search(
+            r"<(?P<tag>[A-Za-z][\w:-]*)(?:\s[^>]*)?>[^<]*\{\{[^}]+\}\}[^<]*</(?P=tag)>",
+            t, re.S | re.I,
+        ))
 
     @property
     def has_hierarchy(self) -> bool:
-        return bool(self.system.strip()) and bool(self.user.strip()) or "{{system}}" in self.text or "{{user}}" in self.text
+        return (bool(self.system.strip()) and bool(self.user.strip())
+                or "{{system}}" in self.text or "{{user}}" in self.text)
 
     @property
     def has_user_input_placeholder(self) -> bool:

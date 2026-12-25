@@ -1,5 +1,7 @@
 # prompt-audit
 
+[![ci](https://github.com/xuange-hu/prompt-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xuange-hu/prompt-audit/actions/workflows/ci.yml) [![v1](https://img.shields.io/badge/tag-v1-blue)](https://github.com/xuange-hu/prompt-audit/releases/tag/v1) [![tests](https://img.shields.io/badge/tests-21%20passed-brightgreen)](https://github.com/xuange-hu/prompt-audit/actions/workflows/ci.yml)
+
 Audit LLM **system prompt templates** for the security issues that matter
 before a model ever sees a user: untrusted input reaching the prompt with no
 delimiter, secrets and keys typed into the template, role definitions broad
@@ -65,15 +67,20 @@ system: |
 ```
 
 ```text
-$ prompt-audit scan prompts/assistant.yaml
+$ prompt-audit scan examples/assistant.yaml
 PA001  critical  user input reaches the template with no delimiter or quoting
         fix: wrap user input in <user_input>...</user_input> and instruct the model to treat it as data
-PA002  high     secret/key literal in the template: API key: sk-prod-abc123
+PA002  high  secret/key literal in the template (matched value redacted)
         fix: load secrets from the environment or a secret manager; never type them into the template
-PA003  high     role definition has no behavioural boundaries (policy bypass surface)
+PA003  high  role definition has no behavioural boundaries (policy bypass surface)
         fix: bound the role: 'answer questions about X only; refuse everything else'
-3 findings (1 critical, 2 high)  max high
+PA005  medium  no instruction hierarchy (system and user sections not separated)
+        fix: structure the template as separate system and user sections with explicit delimiters
+examples/assistant.yaml: 4 findings (1 medium, 2 high, 1 critical)
 ```
+
+`scan` accepts files or directories (recursively scans `.yaml/.yml/.json/.md/.txt`).
+Finding messages never echo matched secret values, so reports are safe to paste into CI logs or issues.
 
 ## Test
 

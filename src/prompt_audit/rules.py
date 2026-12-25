@@ -43,12 +43,12 @@ def check_template(t: Template) -> list[Issue]:
             t.path,
         ))
 
-    # PA002 — secret literal in the template
-    m = SECRET_RE.search(t.text)
-    if m:
+    # PA002 — secret literal in the template. Never echo the matched value:
+    # audit output is routinely pasted into issues and CI logs.
+    if SECRET_RE.search(t.text):
         out.append(Issue(
             "PA002", "high",
-            f"secret/key literal in the template: {m.group(0)[:40]}",
+            "secret/key literal in the template (matched value redacted)",
             "load secrets from the environment or a secret manager; never type them into the template",
             t.path,
         ))
@@ -75,8 +75,9 @@ def check_template(t: Template) -> list[Issue]:
             t.path,
         ))
 
-    # PA005 — no instruction hierarchy
-    if not t.has_hierarchy:
+    # PA005 — user input mixed into the system prompt with no hierarchy.
+    # A standalone system prompt with no user input is not a hierarchy problem.
+    if t.has_user_input_placeholder and not t.has_hierarchy:
         out.append(Issue(
             "PA005", "medium",
             "no instruction hierarchy (system and user sections not separated)",

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .model import Template, TemplateError, load
 from .rules import check_template
@@ -22,8 +23,29 @@ def scan_file(path: str):
     return Report(source=str(path), issues=check_template(t))
 
 
+TEMPLATE_SUFFIXES = {".yaml", ".yml", ".json", ".md", ".txt"}
+
+
+def _expand(path: str) -> list[str] | None:
+    """Return template files for a directory, or None for a plain file path."""
+    p = Path(path)
+    if not p.is_dir():
+        return None
+    return [str(f) for f in sorted(p.rglob("*"))
+            if f.is_file() and f.suffix.lower() in TEMPLATE_SUFFIXES]
+
+
 def scan_paths(paths: list[str]) -> list[Report]:
-    return [scan_file(p) for p in paths]
+    reports: list[Report] = []
+    for path in paths:
+        files = _expand(path)
+        if files is None:
+            reports.append(scan_file(path))
+        elif not files:
+            reports.append(Report(source=str(path), errors=["no template files found in directory"]))
+        else:
+            reports.extend(scan_file(f) for f in files)
+    return reports
 
 
 def summary_line(report: Report) -> str:

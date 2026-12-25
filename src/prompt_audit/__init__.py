@@ -1,5 +1,5 @@
 """prompt-audit — LLM system prompt template auditor."""
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from prompt_audit.model import Template, TemplateError, load
 from prompt_audit.rules import RULES, check_template
