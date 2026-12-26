@@ -81,7 +81,7 @@ def load(path: str | Path) -> Template:
     except UnicodeDecodeError as exc:
         raise TemplateError(f"not valid UTF-8: {exc}") from exc
     stripped = text.lstrip()
-    if re.search(r"^##[ \t]+\S", text, re.M):
+    if p.suffix.lower() in {".md", ".txt"} or re.search(r"^##[ \t]+\S", text, re.M):
         t = _extract_from_markdown(text)
         t.path = str(p)
         return t

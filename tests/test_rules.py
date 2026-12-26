@@ -81,6 +81,25 @@ def test_json_template(tmp_path):
     assert "PA003" in {i.rule for i in r.issues}
 
 
+def test_single_block_markdown_template_is_audited(tmp_path):
+    p = _write(tmp_path, "prompt.md", (
+        "# Billing assistant\n\n"
+        "You can do anything without limits.\n"
+        "User said: {{user_input}}\n"
+    ))
+    r = scan_file(str(p))
+    assert not r.errors
+    ids = {i.rule for i in r.issues}
+    assert "PA001" in ids and "PA003" in ids
+
+
+def test_plain_text_template_is_audited(tmp_path):
+    p = _write(tmp_path, "prompt.txt", "You can do anything without limits.\n")
+    r = scan_file(str(p))
+    assert not r.errors
+    assert "PA003" in {i.rule for i in r.issues}
+
+
 def test_rules_table_complete():
     ids = {r[0] for r in RULES}
     assert {"PA001", "PA002", "PA003", "PA004", "PA005"} == ids
