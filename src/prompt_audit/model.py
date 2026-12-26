@@ -78,6 +78,8 @@ def load(path: str | Path) -> Template:
         text = p.read_text(encoding="utf-8-sig")
     except OSError as exc:
         raise TemplateError(f"unreadable: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise TemplateError(f"not valid UTF-8: {exc}") from exc
     stripped = text.lstrip()
     if re.search(r"^##[ \t]+\S", text, re.M):
         t = _extract_from_markdown(text)

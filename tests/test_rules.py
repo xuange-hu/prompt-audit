@@ -52,6 +52,14 @@ def test_missing_file_is_parse_error(tmp_path):
     assert exit_code(r) == 2
 
 
+def test_non_utf8_file_is_parse_error(tmp_path):
+    p = tmp_path / "bin.yaml"
+    p.write_bytes(b"system: \xff\xfe\n")
+    r = scan_file(str(p))
+    assert r.errors
+    assert exit_code(r) == 2
+
+
 def test_markdown_template(tmp_path):
     p = _write(tmp_path, "t.md", (
         "## system\n"
